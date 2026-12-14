@@ -1906,3 +1906,17 @@ html[dir="rtl"] .row > * { padding-right: .75rem; padding-left: .75rem; }
   .navbar-nav .nav-link { padding: .6rem .25rem; }
   .navbar-nav .btn-green { display: block; width: 100%; text-align: center; margin-top: .5rem; }
 }
+
+/* ===== Sora typography: headings SemiBold, body Inter ===== */
+h1, h2, h3, h4, .navbar-brand, .ticket-number, .section-title, .hero-title {
+  font-family: 'Sora', 'IBM Plex Sans Arabic', sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+}
+body, p, .nav-link, .btn, input, select, textarea, table {
+  font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+.hero em, h1 em, h2 em { font-style: normal; font-weight: 600; }
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] .navbar-brand {
+  font-family: 'IBM Plex Sans Arabic', sans-serif !important;
+}
