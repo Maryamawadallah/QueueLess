@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – QueueLess</title>
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="dashboard">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        QueueLess
+      </a>
+      <div class="role-label" id="roleLabel">Dashboard</div>
+      
+      <!-- Navigation Menu (JS injects here) -->
+      <nav id="sideMenu" class="flex-grow-1"></nav>
+      
+      <!-- Bottom User/Logout Area -->
+      <div class="mt-auto pt-3 border-top" style="border-color: var(--border-color) !important;">
+        <a href="#" class="menu-item" id="logoutBtn">
+          <i class="bi bi-box-arrow-left"></i>Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <strong id="pageTitle">Dashboard</strong>
+        </div>
+        
+        <div class="d-flex align-items-center gap-4">
+          <!-- Static Bell Icon for Design (Optional) -->
+          <div class="position-relative d-none d-md-block" style="cursor: pointer;">
+            <i class="bi bi-bell fs-5 text-muted"></i>
+            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+          </div>
+          
+          <!-- User Chip (JS injects the name here) -->
+          <span id="userChip"></span>
+        </div>
+      </div>
+
+      <!-- Content Area (JS injects the views here) -->
+      <main class="content" id="content">
+        <div class="text-center py-5">
+          <div class="spinner-border text-teal" role="status" style="width: 3rem; height: 3rem;"></div>
+          <p class="mt-3 text-muted">Loading your dashboard...</p>
+        </div>
+      </main>
+      
+    </div>
+  </div>
+
+  <script src="/vendor/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/admin.js"></script>
+  <script src="/js/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+// Role-based dashboards: Customer, Receptionist, Service Provider.
+// (Admin views live in admin.js.) The server enforces permissions;
+// this file only decides what to show.
+let PROFILE = null;
+let CURRENT_VIEW = null;
+
+const statCard = (label, value, icon) => `
+  <div class="col-md-3 col-sm-6"><div class="stat-card">
+    <div class="d-flex justify-content-between align-items-start">
+      <div><div class="stat-value">${esc(value)}</div><div class="stat-label">${esc(label)}</div></div>
+      <div class="feature-icon mb-0"><i class="bi ${icon}"></i></div>
+    </div></div></div>`;
+
+const emptyState = (msg) => `<div class="empty-state"><i class="bi bi-inbox"></i>${esc(msg)}</div>`;
+
+function queueCards(queues, actionHtml) {
+  if (!queues.length) return emptyState('No queues available right now.');
+  return `<div class="row g-3">${queues.map((q) => `
+    <div class="col-md-6 col-xl-4"><div class="feature-card">
+      <div class="d-flex justify-content-between">
+        <h5 class="mb-1">${esc(q.service_name)}</h5>${statusBadge(q.status)}
+      </div>
+      <p class="text-muted small mb-2">${esc(q.service_description)}</p>
+      <p class="mb-1"><i class="bi bi-person-badge text-teal me-1"></i>${esc(q.provider_name)}
+        <span class="text-muted">(${esc(q.specialization)})</span></p>
+      <p class="mb-1"><i class="bi bi-geo-alt text-teal me-1"></i>${esc(q.location_name)}</p>
+      <p class="mb-2"><i class="bi bi-people text-teal me-1"></i>${q.waiting_count} waiting
+        · <i class="bi bi-clock text-teal"></i> ~${q.estimated_wait} min wait</p>
+      ${actionHtml ? actionHtml(q) : ''}
+    </div></div>`).join('')}</div>`;
+}
+
+function entriesTable(entries, actionsHtml) {
+  if (!entries.length) return emptyState('No queue entries yet.');
+  return `<div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Number</th><th>Customer</th><th>Service</th><th>Position</th>
+    <th>Priority</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+    <tbody>${entries.map((e) => `<tr>
+      <td><strong>${esc(e.queue_number)}</strong></td>
+      <td>${esc(e.customer_name)}</td>
+      <td>${esc(e.queue?.service_name || '')}<br><small class="text-muted">${esc(e.queue?.provider_name || '')}</small></td>
+      <td>${e.status === 'serving' ? 'Serving' : (e.position || '—')}</td>
+      <td>${priorityBadge(e.priority_level)}</td>
+      <td>${statusBadge(e.status)}</td>
+      <td><small>${fmtTime(e.joined_at)}</small></td>
+      <td class="text-nowrap">${actionsHtml ? actionsHtml(e) : ''}</td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------------- Customer views ---------------- */
+const customerViews = [
+  { id: 'home', label: 'Dashboard', icon: 'bi-speedometer2', async render() {
+      const [dash, queues] = await Promise.all([API.get('/customer/dashboard'), API.get('/queues')]);
+      const active = dash.active[0];
+      return `
+        <h3 class="fw-bold">Welcome, ${esc(PROFILE.full_name)} 👋</h3>
+        <p class="text-muted">Join a queue remotely and track your turn in real time.</p>
+        <div class="row g-3 mb-4">
+          ${statCard('Active Queue', active ? active.queue_number : '—', 'bi-ticket-perforated')}
+          ${statCard('Your Position', active ? (active.status === 'serving' ? 'Serving' : active.position) : '—', 'bi-list-ol')}
+          ${statCard('Est. Waiting (min)', active ? active.estimated_waiting_time : '—', 'bi-hourglass-split')}
+          ${statCard('Unread Notifications', dash.unread, 'bi-bell')}
+        </div>
+        ${active ? `<div class="card-panel"><h5>Current Active Queue</h5>
+          <div class="d-flex flex-wrap align-items-center gap-4">
+            <div class="queue-number">${esc(active.queue_number)}</div>
+            <div><strong>${esc(active.queue.service_name)}</strong> with ${esc(active.queue.provider_name)}<br>
+            <span class="text-muted">${esc(active.queue.location_name)}</span><br>${statusBadge(active.status)}</div>
+            <div class="ms-auto d-flex gap-2">
+              <button class="btn btn-teal" data-action="arrive" data-id="${active.id}">Confirm Arrival</button>
+              <button class="btn btn-outline-danger" data-action="cancel-entry" data-id="${active.id}">Cancel</button>
+            </div></div></div>` : ''}
+        <h5 class="fw-bold mt-4 mb-3">Available Queues</h5>
+        ${queueCards(queues.queues, (q) => `<button class="btn btn-teal w-100" data-action="join" data-id="${q.id}">Join Queue</button>`)}`;
+  }},
+  { id: 'services', label: 'Browse Services', icon: 'bi-grid', async render() {
+      const [{ services }, { queues }] = await Promise.all([API.get('/services'), API.get('/queues')]);
+      return `<h3 class="fw-bold mb-3">Services & Locations</h3>
+        <div class="row g-3 mb-4">${services.map((s) => `
+          <div class="col-md-4"><div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-clipboard2-pulse"></i></div>
+            <h5>${esc(s.name)}</h5><p class="text-muted">${esc(s.description || '')}</p>
+            <span class="badge bg-light text-dark"><i class="bi bi-clock me-1"></i>Avg ${s.average_duration} min</span>
+          </div></div>`).join('')}</div>
+        <h5 class="fw-bold mb-3">Providers & Locations</h5>
+        ${queueCards(queues)}`;
+  }},
+  { id: 'queues', label: 'Available Queues', icon: 'bi-people', async render() {
+      const { queues } = await API.get('/queues');
+      return `<h3 class="fw-bold mb-3">Available Queues</h3>
+        ${queueCards(queues, (q) => `<button class="btn btn-teal w-100" data-action="join" data-id="${q.id}">Join Queue</button>`)}`;
+  }},
+  { id: 'myqueue', label: 'My Queue', icon: 'bi-ticket-perforated', async render() {
+      const { active } = await API.get('/customer/entries');
+      if (!active.length) return `<h3 class="fw-bold mb-3">My Queue</h3>
+        <div class="card-panel">${emptyState('You are not in any queue right now.')}
+        <div class="text-center"><button class="btn btn-teal" data-nav="queues">Browse Queues</button></div></div>`;
+      return `<h3 class="fw-bold mb-3">My Queue</h3>${active.map((e) => `
+        <div class="card-panel"><div class="row align-items-center text-center g-3">
+          <div class="col-md-3"><div class="text-muted small">QUEUE NUMBER</div>
+            <div class="queue-number">${esc(e.queue_number)}</div>${statusBadge(e.status)}</div>
+          <div class="col-md-3"><div class="text-muted small">POSITION</div>
+            <div class="fs-2 fw-bold">${e.status === 'serving' ? 'Now' : e.position}</div></div>
+          <div class="col-md-3"><div class="text-muted small">EST. WAITING TIME</div>
+            <div class="fs-2 fw-bold">${e.estimated_waiting_time} min</div></div>
+          <div class="col-md-3 d-grid gap-2">
+            <button class="btn btn-teal" data-action="arrive" data-id="${e.id}">Confirm Arrival</button>
+            <button class="btn btn-outline-danger" data-action="cancel-entry" data-id="${e.id}">Cancel Queue</button>
+          </div></div>
+          <hr><p class="mb-0 text-muted">${esc(e.queue.service_name)} · ${esc(e.queue.provider_name)} ·
+            ${esc(e.queue.location_name)} · Joined ${fmtTime(e.joined_at)}</p></div>`).join('')}`;
+  }},
+  { id: 'history', label: 'Queue History', icon: 'bi-clock-history', async render() {
+      const { history } = await API.get('/customer/entries');
+      return `<h3 class="fw-bold mb-3">Queue History</h3>
+        <div class="card-panel">${entriesTable(history)}</div>`;
+  }},
+  { id: 'notifications', label: 'Notifications', icon: 'bi-bell', async render() {
+      const { notifications } = await API.get('/customer/notifications');
+      if (!notifications.length) return `<h3 class="fw-bold mb-3">Notifications</h3>
+        <div class="card-panel">${emptyState('No notifications yet.')}</div>`;
+      return `<h3 class="fw-bold mb-3">Notifications</h3><div class="card-panel">
+        ${notifications.map((n) => `<div class="d-flex justify-content-between align-items-start border-bottom py-2">
+          <div>${n.is_read ? '' : '<span class="badge bg-danger me-2">New</span>'}${esc(n.message)}
+            <br><small class="text-muted">${fmtTime(n.created_at)}</small></div>
+          ${n.is_read ? '' : `<button class="btn btn-sm btn-outline-teal" data-action="mark-read" data-id="${n.id}">Mark read</button>`}
+        </div>`).join('')}</div>`;
+  }},
+  { id: 'profile', label: 'Profile', icon: 'bi-person', async render() {
+      return `<h3 class="fw-bold mb-3">My Profile</h3><div class="card-panel" style="max-width:560px">
+        <form id="profileForm">
+          <div class="mb-3"><label class="form-label">Full Name</label>
+            <input class="form-control" name="full_name" value="${esc(PROFILE.full_name)}" required></div>
+          <div class="mb-3"><label class="form-label">Email</label>
+            <input class="form-control" value="${esc(PROFILE.email)}" disabled></div>
+          <div class="mb-3"><label class="form-label">Phone</label>
+            <input class="form-control" name="phone" value="${esc(PROFILE.phone || '')}"></div>
+          <div class="mb-3"><label class="form-label">Role</label>
+            <input class="form-control" value="${esc(PROFILE.role)}" disabled></div>
+          <button class="btn btn-teal">Save Changes</button>
+        </form></div>`;
+  }},
+];
+
+/* ---------------- Receptionist views ---------------- */
+const receptionistViews = [
+  { id: 'home', label: 'Dashboard', icon: 'bi-speedometer2', async render() {
+      const d = await API.get('/receptionist/dashboard');
+      return `<h3 class="fw-bold">Reception Dashboard</h3>
+        <p class="text-muted">Welcome, ${esc(PROFILE.full_name)}.</p>
+        <div class="row g-3 mb-4">
+          ${statCard('Active Queues', d.activeQueues, 'bi-people')}
+          ${statCard('Waiting Customers', d.waiting, 'bi-hourglass-split')}
+          ${statCard('Arrived Customers', d.arrived, 'bi-geo-alt')}
+          ${statCard('Completed Services', d.completedToday, 'bi-check2-circle')}
+        </div>${queueCards(d.queues)}`;
+  }},
+  { id: 'manage', label: 'Manage Queue', icon: 'bi-list-task', async render() {
+      const { active } = await API.get('/receptionist/entries');
+      return `<h3 class="fw-bold mb-3">Manage Queue</h3><div class="card-panel">
+        ${entriesTable(active, (e) => `
+          <select class="form-select form-select-sm d-inline-block w-auto" data-change="entry-status" data-id="${e.id}">
+            ${['waiting','arrived','late','no_show'].map((s) =>
+              `<option value="${s}" ${e.status === s ? 'selected' : ''}>${s.replace('_','-')}</option>`).join('')}
+          </select>
+          <select class="form-select form-select-sm d-inline-block w-auto" data-change="entry-priority" data-id="${e.id}">
+            ${[0,1,2].map((p) => `<option value="${p}" ${e.priority_level === p ? 'selected' : ''}>${priorityBadge(p)}</option>`).join('')}
+          </select>`)}
+        <p class="text-muted small mt-2 mb-0">Changing priority re-orders the queue automatically.</p></div>`;
+  }},
+  { id: 'walkin', label: 'Add Walk-in', icon: 'bi-person-plus', async render() {
+      const { queues } = await API.get('/receptionist/entries');
+      return `<h3 class="fw-bold mb-3">Add Walk-in Customer</h3>
+        <div class="card-panel" style="max-width:560px"><form id="walkinForm">
+          <div class="mb-3"><label class="form-label">Customer Name</label>
+            <input class="form-control" name="full_name" required></div>
+          <div class="mb-3"><label class="form-label">Phone (optional)</label>
+            <input class="form-control" name="phone"></div>
+          <div class="mb-3"><label class="form-label">Queue</label>
+            <select class="form-select" name="queue_id" required>
+              ${queues.map((q) => `<option value="${q.id}">${esc(q.service_name)} – ${esc(q.provider_name)} (${q.waiting_count} waiting)</option>`).join('')}
+            </select></div>
+          <div class="mb-3"><label class="form-label">Priority</label>
+            <select class="form-select" name="priority_level">
+              <option value="0">Normal</option><option value="1">Priority</option><option value="2">Urgent</option>
+            </select></div>
+          <button class="btn btn-teal">Add to Queue</button>
+        </form></div>`;
+  }},
+  { id: 'history', label: 'Queue History', icon: 'bi-clock-history', async render() {
+      const { history } = await API.get('/receptionist/entries');
+      return `<h3 class="fw-bold mb-3">Queue History</h3>
+        <div class="card-panel">${entriesTable(history)}</div>`;
+  }},
+];
+
+/* ---------------- Provider views ---------------- */
+const providerViews = [
+  { id: 'home', label: 'Dashboard', icon: 'bi-speedometer2', async render() {
+      const d = await API.get('/provider/dashboard');
+      return `<h3 class="fw-bold">Provider Dashboard</h3>
+        <p class="text-muted">Welcome, ${esc(PROFILE.full_name)}.</p>
+        <div class="row g-3 mb-4">
+          ${statCard('Assigned Queues', d.assignedQueues, 'bi-people')}
+          ${statCard('Waiting Customers', d.waiting, 'bi-hourglass-split')}
+          ${statCard('Now Serving', d.serving ? d.serving.queue_number : '—', 'bi-person-check')}
+          ${statCard('Completed Services', d.completed, 'bi-check2-circle')}
+        </div>
+        <button class="btn btn-teal btn-lg mb-4" data-action="call-next">
+          <i class="bi bi-megaphone me-2"></i>Call Next Customer</button>
+        ${queueCards(d.queues)}`;
+  }},
+  { id: 'assigned', label: 'Assigned Queue', icon: 'bi-list-task', async render() {
+      const { active } = await API.get('/provider/entries');
+      return `<h3 class="fw-bold mb-3">Assigned Queue</h3>
+        <button class="btn btn-teal mb-3" data-action="call-next">
+          <i class="bi bi-megaphone me-2"></i>Call Next Customer</button>
+        <div class="card-panel">${entriesTable(active, (e) => e.status === 'serving'
+          ? `<button class="btn btn-sm btn-success" data-action="complete" data-id="${e.id}">Complete Service</button>`
+          : `<button class="btn btn-sm btn-teal" data-action="start" data-id="${e.id}">Start Service</button>`)}</div>`;
+  }},
+  { id: 'history', label: 'Service History', icon: 'bi-clock-history', async render() {
+      const { history } = await API.get('/provider/entries');
+      return `<h3 class="fw-bold mb-3">Service History</h3>
+        <div class="card-panel">${entriesTable(history)}</div>`;
+  }},
+];
+
+const VIEWS = { customer: customerViews, receptionist: receptionistViews, provider: providerViews };
+const ROLE_LABELS = { customer: 'Customer', receptionist: 'Receptionist', provider: 'Service Provider', admin: 'Administrator' };
+
+async function showView(viewId) {
+  const views = VIEWS[PROFILE.role] || [];
+  const view = views.find((v) => v.id === viewId) || views[0];
+  CURRENT_VIEW = view.id;
+  document.getElementById('pageTitle').textContent = view.label;
+  document.querySelectorAll('#sideMenu .menu-item').forEach((a) =>
+    a.classList.toggle('active', a.dataset.view === view.id));
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-teal"></div></div>';
+  try {
+    content.innerHTML = await view.render();
+    bindForms();
+  } catch (err) {
+    content.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+  }
+}
+
+function bindForms() {
+  const profileForm = document.getElementById('profileForm');
+  if (profileForm) profileForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(profileForm));
+    try {
+      const { profile } = await API.put('/auth/me', data);
+      PROFILE = profile;
+      localStorage.setItem('ql_profile', JSON.stringify(profile));
+      toast('Profile updated');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  const walkinForm = document.getElementById('walkinForm');
+  if (walkinForm) walkinForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(walkinForm));
+    try {
+      const { entry } = await API.post('/receptionist/walk-in', data);
+      toast(`Walk-in added with number ${entry.queue_number}`);
+      showView('manage');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  if (typeof bindAdminForms === 'function') bindAdminForms();
+}
+
+// Global click/change delegation for action buttons.
+document.addEventListener('click', async (e) => {
+  const nav = e.target.closest('[data-nav]');
+  if (nav) return showView(nav.dataset.nav);
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const { action, id } = btn.dataset;
+  try {
+    if (action === 'join') {
+      const { entry } = await API.post('/customer/join', { queue_id: id });
+      toast(`You joined the queue. Your number is ${entry.queue_number}`);
+      return showView('myqueue');
+    }
+    if (action === 'arrive') { await API.post(`/customer/entries/${id}/arrive`); toast('Arrival confirmed'); }
+    if (action === 'cancel-entry') {
+      if (!confirm('Cancel your queue entry?')) return;
+      await API.post(`/customer/entries/${id}/cancel`); toast('Entry cancelled');
+    }
+    if (action === 'mark-read') await API.patch(`/customer/notifications/${id}/read`);
+    if (action === 'call-next') {
+      const data = await API.post('/provider/call-next', {});
+      toast(data.message);
+      return showView('assigned');
+    }
+    if (action === 'start') { await API.post(`/provider/entries/${id}/start`); toast('Service started'); }
+    if (action === 'complete') { const d = await API.post(`/provider/entries/${id}/complete`); toast(d.message); }
+    if (typeof handleAdminAction === 'function' && await handleAdminAction(action, id, btn)) return;
+    showView(CURRENT_VIEW);
+  } catch (err) { toast(err.message, 'error'); }
+});
+
+document.addEventListener('change', async (e) => {
+  const el = e.target.closest('[data-change]');
+  if (!el) return;
+  try {
+    if (el.dataset.change === 'entry-status') {
+      await API.patch(`/receptionist/entries/${el.dataset.id}/status`, { status: el.value });
+      toast('Status updated');
+    }
+    if (el.dataset.change === 'entry-priority') {
+      await API.patch(`/receptionist/entries/${el.dataset.id}/priority`, { priority_level: Number(el.value) });
+      toast('Priority updated, queue re-ordered');
+    }
+    showView(CURRENT_VIEW);
+  } catch (err) { toast(err.message, 'error'); }
+});
+
+async function initDashboard() {
+  if (!API.token()) { location.href = '/login'; return; }
+  try {
+    const { profile } = await API.get('/auth/me');
+    PROFILE = profile;
+  } catch { API.logout(); return; }
+
+  document.getElementById('roleLabel').textContent = `${ROLE_LABELS[PROFILE.role]} Dashboard`;
+  document.getElementById('userChip').innerHTML =
+    `<i class="bi bi-person-circle me-1"></i>${esc(PROFILE.full_name)} · ${esc(ROLE_LABELS[PROFILE.role])}`;
+  document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); API.logout(); });
+
+  const views = VIEWS[PROFILE.role] || [];
+  document.getElementById('sideMenu').innerHTML = views.map((v) =>
+    `<a href="#" class="menu-item" data-view="${v.id}"><i class="bi ${v.icon}"></i>${v.label}</a>`).join('');
+  document.querySelectorAll('#sideMenu .menu-item').forEach((a) =>
+    a.addEventListener('click', (e) => { e.preventDefault(); showView(a.dataset.view); }));
+  showView(views[0]?.id);
+}
+
+document.addEventListener('DOMContentLoaded', initDashboard);
