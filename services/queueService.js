@@ -57,11 +57,13 @@ function enrichEntry(entry, m, entries) {
 }
 
 async function enrichedQueues(filterFn = () => true) {
+  await expireCalledEntries();
   const [m, queues, entries] = await Promise.all([maps(), store.list('queues'), store.list('queue_entries')]);
   return queues.filter(filterFn).map((q) => enrichQueue(q, m, entries));
 }
 
 async function enrichedEntries(filterFn = () => true) {
+  await expireCalledEntries();
   const [m, entries] = await Promise.all([maps(), store.list('queue_entries')]);
   return entries.filter(filterFn)
     .sort((a, b) => new Date(b.joined_at) - new Date(a.joined_at))
@@ -77,25 +79,60 @@ function servingOrder(entries) {
       new Date(a.joined_at) - new Date(b.joined_at));
 }
 
+// Expire called entries whose grace period passed -> mark no_show and auto-call next customer.
+let expiringNow = false;
+async function expireCalledEntries(queueId = null) {
+  if (expiringNow) return;
+  expiringNow = true;
+  try {
+    const filter = queueId ? { queue_id: queueId, status: 'called' } : { status: 'called' };
+    const called = await store.list('queue_entries', filter);
+    if (!called.length) return;
+
+    const policies = await store.list('queue_policies');
+    const grace = (policies[0]?.grace_period ?? 10) * 60000;
+    const now = Date.now();
+    const expired = called.filter((e) => e.called_at && now - new Date(e.called_at).getTime() > grace);
+    if (!expired.length) return;
+
+    const affectedQueues = new Set();
+    for (const e of expired) {
+      await store.update('queue_entries', e.id, { status: 'no_show', position: 0, estimated_waiting_time: 0 });
+      await notifications.notify(e.customer_id, e.id, 'status',
+        'You were marked as no-show because you did not arrive in time. You can rejoin the queue from your history if it is still open.');
+      affectedQueues.add(e.queue_id);
+    }
+
+    for (const qId of affectedQueues) {
+      const entries = await store.list('queue_entries', { queue_id: qId });
+      const hasServingOrCalled = entries.some((x) => x.status === 'called' || x.status === 'serving');
+      if (!hasServingOrCalled) {
+        const nextEntry = servingOrder(entries).find((x) => ['waiting', 'arrived', 'late'].includes(x.status));
+        if (nextEntry) {
+          await store.update('queue_entries', nextEntry.id, {
+            status: 'called',
+            called_at: new Date().toISOString(),
+          });
+          await notifications.notify(nextEntry.customer_id, nextEntry.id, 'status',
+            `It is your turn (${nextEntry.queue_number}). Please go to the service point.`);
+        }
+      }
+      await recalculate(qId);
+    }
+  } finally {
+    expiringNow = false;
+  }
+}
+
 // Recalculate position + estimated waiting time for a whole queue and
 // notify customers whose turn is approaching (position 1 or 2).
 async function recalculate(queueId) {
+  if (!expiringNow) await expireCalledEntries(queueId);
   const queue = await store.get('queues', queueId);
   if (!queue) return;
   const service = await store.get('services', queue.service_id);
   const avg = service?.average_duration || 15;
   const entries = await store.list('queue_entries', { queue_id: queueId });
-  // Auto no-show: called but never arrived within grace period
-  const policies = await store.list('queue_policies');
-  const grace = (policies[0]?.grace_period ?? 10) * 60000;
-  for (const e of entries.filter((x) => x.status === 'called' && x.called_at)) {
-    if (Date.now() - new Date(e.called_at).getTime() > grace) {
-      await store.update('queue_entries', e.id, { status: 'no_show', position: 0, estimated_waiting_time: 0 });
-      e.status = 'no_show';
-      await notifications.notify(e.customer_id, e.id, 'status',
-        'You were marked as no-show because you did not arrive in time. You can rejoin the queue from your history if it is still open.');
-    }
-  }
   const ordered = servingOrder(entries);
 
   for (let i = 0; i < ordered.length; i++) {
@@ -175,5 +212,5 @@ async function setStatus(entry, status, extra = {}) {
 
 module.exports = {
   maps, providerName, enrichedQueues, enrichedEntries,
-  servingOrder, recalculate, joinQueue, setStatus,
+  servingOrder, expireCalledEntries, recalculate, joinQueue, setStatus,
 };

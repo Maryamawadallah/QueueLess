@@ -53,8 +53,8 @@ async function scopedEntry(req) {
   return entry;
 }
 
-// Call the next eligible arrived/late customer in serving order.
-// Notifies the customer.
+// Call the next eligible customer in serving order (including waiting customers
+// who haven't arrived yet, starting their grace timer). Notifies the customer.
 async function callNext(req, res, next) {
   try {
     const queues = await myQueues(req);
@@ -63,12 +63,13 @@ async function callNext(req, res, next) {
       : queues.find((q) => q.status === 'open');
     if (!queue) throw httpError(404, 'No assigned open queue found');
 
+    await queueService.expireCalledEntries(queue.id);
     const all = await store.list('queue_entries', { queue_id: queue.id });
     const ordered = queueService.servingOrder(all);
-    const nextEntry = ordered.find((e) => ['arrived', 'late'].includes(e.status));
+    const nextEntry = ordered.find((e) => ['waiting', 'arrived', 'late'].includes(e.status));
     if (!nextEntry) {
-      throw httpError(400, ordered.length
-        ? 'No arrived customers yet. Waiting customers must confirm arrival first.'
+      throw httpError(400, ordered.some((e) => e.status === 'called')
+        ? 'A customer is already called and within their grace period'
         : 'No customers are waiting in this queue');
     }
 
@@ -81,8 +82,8 @@ async function callNext(req, res, next) {
 async function startService(req, res, next) {
   try {
     const entry = await scopedEntry(req);
-    if (entry.status !== 'called') {
-      throw httpError(400, 'Service can only start after the customer is called');
+    if (!['called', 'arrived', 'late'].includes(entry.status)) {
+      throw httpError(400, 'Customer must be called or arrived before starting service');
     }
     await queueService.setStatus(entry, 'serving', {
       service_start_time: new Date().toISOString(),

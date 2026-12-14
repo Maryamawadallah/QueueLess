@@ -281,11 +281,9 @@ const providerViews = [
         <div class="card-panel">${entriesTable(active, (e) =>
           e.status === 'serving'
             ? `<button class="btn btn-sm btn-success" data-action="complete" data-id="${e.id}">Complete Service</button>`
-            : e.status === 'called'
+            : ['called', 'arrived', 'late'].includes(e.status)
               ? `<button class="btn btn-sm btn-teal" data-action="start" data-id="${e.id}">Start Service</button>`
-              : e.status === 'waiting'
-                ? '<small class="text-muted">Not arrived yet</small>'
-                : '<small class="text-muted">Press Call Next</small>')}</div>`;
+              : '<small class="text-muted">Press Call Next</small>')}</div>`;
   }},
   { id: 'myservices', label: 'My Services', icon: 'bi-plus-circle', async render() {
       const { services, locations, queues, defaultLocationId } = await API.get('/provider/services');
@@ -544,6 +542,13 @@ setTimeout(refreshBell, 1500);
 /* Grace countdown timer for called customers */
 setInterval(() => {
   document.querySelectorAll('.grace-timer').forEach((el) => {
-    el.textContent = formatGraceLeft(el.dataset.called);
+    const text = formatGraceLeft(el.dataset.called);
+    el.textContent = text;
+    if (text === '00:00' && !el.dataset.expired) {
+      el.dataset.expired = '1';
+      if (typeof showView === 'function' && CURRENT_VIEW) {
+        setTimeout(() => showView(CURRENT_VIEW, { silent: true }), 1000);
+      }
+    }
   });
 }, 1000);
