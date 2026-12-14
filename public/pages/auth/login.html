@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login – QueueLess</title>
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="auth-page">
+    
+       <!-- Left Visual Side -->
+    <aside class="auth-visual">
+      <!-- Background Image & Overlay -->
+      <div class="auth-bg-img"></div>
+      <div class="auth-bg-overlay"></div>
+      
+      <div class="auth-visual-content">
+        <div class="brand-logo mb-5">QueueLess</div>
+        
+        <h2>Skip the waiting room.<br><em>Not your turn.</em></h2>
+        <p class="lead mt-3">Join queues remotely, track your position live, and arrive just in time.</p>
+        
+        <ul class="feature-list mt-5">
+          <li><i class="bi bi-check-circle-fill"></i> Real-time queue position</li>
+          <li><i class="bi bi-check-circle-fill"></i> Estimated waiting time</li>
+          <li><i class="bi bi-check-circle-fill"></i> Smart arrival notifications</li>
+        </ul>
+      </div>
+
+      <!-- Floating Glass Widget (الإبهار) -->
+      <div class="auth-glass-widget">
+        <div class="glass-header">
+          <span class="live-dot"></span> Live Queue Update
+        </div>
+        <div class="glass-body">
+          <div class="glass-ticket">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-white-50 small text-uppercase tracking-wider">Now Serving</span>
+              <i class="bi bi-activity text-success"></i>
+            </div>
+            <div class="fs-2 fw-bold text-white font-serif mb-3">Q-002</div>
+            <div class="progress glass-progress mb-2">
+              <div class="progress-bar" style="width: 75%"></div>
+            </div>
+            <div class="d-flex justify-content-between text-white-50 small">
+              <span>Your Turn</span>
+              <span>In ~10 min</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-visual-footer">
+        © 2026 QueueLess · Smart Queue Management
+      </div>
+    </aside>
+
+    <!-- Right Form Side -->
+    <main class="auth-form-side">
+      <div class="auth-card">
+        <div class="text-center mb-4 d-md-none">
+          <span class="brand-logo text-dark">QueueLess</span>
+        </div>
+        
+        <h3 class="mb-1">Welcome back</h3>
+        <p class="text-muted mb-4">Log in to your dashboard to manage your queue.</p>
+        
+        <div id="error" class="alert alert-danger d-none"></div>
+        
+        <form id="loginForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="email" required placeholder="you@example.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" required placeholder="Enter your password">
+          </div>
+          
+          <button class="btn btn-green w-100 btn-lg mt-2" type="submit">Login</button>
+        </form>
+        
+        <p class="text-center mt-4 mb-0 text-muted" style="font-size: .9rem;">
+          New to QueueLess? <a href="/register" class="fw-bold" style="color: var(--green-dark);">Create an account</a>
+        </p>
+
+        <div class="demo-divider">
+          <span>Quick Demo Access</span>
+        </div>
+        
+        <div class="demo-grid" id="demoAccounts">
+          <button class="demo-btn" data-email="customer@queueless.demo"><i class="bi bi-person"></i> Customer</button>
+          <button class="demo-btn" data-email="reception@queueless.demo"><i class="bi bi-headset"></i> Receptionist</button>
+          <button class="demo-btn" data-email="provider@queueless.demo"><i class="bi bi-person-badge"></i> Provider</button>
+          <button class="demo-btn" data-email="admin@queueless.demo"><i class="bi bi-shield-lock"></i> Admin</button>
+        </div>
+        <p class="text-center text-muted mt-3 mb-0" style="font-size: .75rem;">Password for all demo accounts: <code>demo1234</code></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/i18n.js"></script>
+</body>
+</html>

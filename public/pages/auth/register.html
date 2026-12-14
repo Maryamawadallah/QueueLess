@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register – QueueLess</title>
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="auth-page">
+    
+        <!-- Left Visual Side -->
+    <aside class="auth-visual">
+      <!-- Background Image & Overlay -->
+      <div class="auth-bg-img"></div>
+      <div class="auth-bg-overlay"></div>
+      
+      <div class="auth-visual-content">
+        <div class="brand-logo mb-5">QueueLess</div>
+        
+        <h2>Skip the waiting room.<br><em>Not your turn.</em></h2>
+        <p class="lead mt-3">Join queues remotely, track your position live, and arrive just in time.</p>
+        
+        <ul class="feature-list mt-5">
+          <li><i class="bi bi-check-circle-fill"></i> Real-time queue position</li>
+          <li><i class="bi bi-check-circle-fill"></i> Estimated waiting time</li>
+          <li><i class="bi bi-check-circle-fill"></i> Smart arrival notifications</li>
+        </ul>
+      </div>
+
+      <!-- Floating Glass Widget (الإبهار) -->
+      <div class="auth-glass-widget">
+        <div class="glass-header">
+          <span class="live-dot"></span> Live Queue Update
+        </div>
+        <div class="glass-body">
+          <div class="glass-ticket">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-white-50 small text-uppercase tracking-wider">Now Serving</span>
+              <i class="bi bi-activity text-success"></i>
+            </div>
+            <div class="fs-2 fw-bold text-white font-serif mb-3">Q-002</div>
+            <div class="progress glass-progress mb-2">
+              <div class="progress-bar" style="width: 75%"></div>
+            </div>
+            <div class="d-flex justify-content-between text-white-50 small">
+              <span>Your Turn</span>
+              <span>In ~10 min</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-visual-footer">
+        © 2026 QueueLess · Smart Queue Management
+      </div>
+    </aside>
+
+    <!-- Right Form Side -->
+    <main class="auth-form-side">
+      <div class="auth-card">
+        <div class="text-center mb-4 d-md-none">
+          <span class="brand-logo text-dark">QueueLess</span>
+        </div>
+        
+        <h3 class="mb-1">Create an account</h3>
+        <p class="text-muted mb-4">Register as a customer and start joining queues.</p>
+        
+        <div id="error" class="alert alert-danger d-none"></div>
+        <div id="info" class="alert alert-info d-none"></div>
+        
+        <form id="registerForm" novalidate>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" id="full_name" required placeholder="John Doe">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="email" required placeholder="you@example.com">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Phone Number</label>
+              <input type="tel" class="form-control" id="phone" required placeholder="01xxxxxxxxx">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Password</label>
+              <input type="password" class="form-control" id="password" required minlength="6" placeholder="At least 6 characters">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Confirm Password</label>
+              <input type="password" class="form-control" id="confirm" required placeholder="Repeat your password">
+            </div>
+          </div>
+          
+          <button class="btn btn-green w-100 btn-lg mt-4" type="submit">Create Account</button>
+        </form>
+        
+        <p class="text-center mt-4 mb-0 text-muted" style="font-size: .9rem;">
+          Already have an account? <a href="/login" class="fw-bold" style="color: var(--green-dark);">Login</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/i18n.js"></script>
+</body>
+</html>
