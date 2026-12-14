@@ -1,0 +1,20 @@
+{
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  },
+  "description": "QueueLess \u2013 Smart Queue Management System (Express + Supabase PostgreSQL)",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "server.js",
+  "name": "queueless",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "test": "node tests/smoke.test.js",
+    "setup:accounts": "node scripts/setup-accounts.js"
+  },
+  "version": "1.0.0"
+}
