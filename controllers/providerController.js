@@ -53,8 +53,8 @@ async function scopedEntry(req) {
   return entry;
 }
 
-// Call the next eligible customer: arrived customers first (in serving
-// order), otherwise the first waiting customer. Notifies the customer.
+// Call the next eligible arrived/late customer in serving order.
+// Notifies the customer.
 async function callNext(req, res, next) {
   try {
     const queues = await myQueues(req);
@@ -65,8 +65,12 @@ async function callNext(req, res, next) {
 
     const all = await store.list('queue_entries', { queue_id: queue.id });
     const ordered = queueService.servingOrder(all);
-    const nextEntry = ordered.find((e) => ['arrived', 'late'].includes(e.status)) || ordered[0];
-    if (!nextEntry) throw httpError(400, 'No customers are waiting in this queue');
+    const nextEntry = ordered.find((e) => ['arrived', 'late'].includes(e.status));
+    if (!nextEntry) {
+      throw httpError(400, ordered.length
+        ? 'No arrived customers yet. Waiting customers must confirm arrival first.'
+        : 'No customers are waiting in this queue');
+    }
 
     await queueService.setStatus(nextEntry, 'called', { called_at: new Date().toISOString() });
     const [fresh] = await queueService.enrichedEntries((e) => e.id === nextEntry.id);
@@ -77,8 +81,8 @@ async function callNext(req, res, next) {
 async function startService(req, res, next) {
   try {
     const entry = await scopedEntry(req);
-    if (!['called', 'arrived', 'waiting', 'late'].includes(entry.status)) {
-      throw httpError(400, 'Service can only start for a waiting/called customer');
+    if (entry.status !== 'called') {
+      throw httpError(400, 'Service can only start after the customer is called');
     }
     await queueService.setStatus(entry, 'serving', {
       service_start_time: new Date().toISOString(),

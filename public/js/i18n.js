@@ -98,6 +98,9 @@
     'All services': 'كل الخدمات',
     'All providers': 'كل مقدمي الخدمة',
     'Choose Service': 'اختر الخدمة',
+    'Rejoin Queue': 'إعادة الانضمام للطابور',
+    'Not arrived yet': 'لم يصل بعد',
+    'Press Call Next': 'اضغط استدعاء التالي',
   };
 
   const PATTERNS = [

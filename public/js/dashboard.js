@@ -154,7 +154,9 @@ const customerViews = [
   { id: 'history', label: 'Queue History', icon: 'bi-clock-history', async render() {
       const { history } = await API.get('/customer/entries');
       return `<h3 class="fw-bold mb-3">Queue History</h3>
-        <div class="card-panel">${entriesTable(history)}</div>`;
+        <div class="card-panel">${entriesTable(history, (e) =>
+          ['no_show', 'cancelled'].includes(e.status) && e.queue?.status === 'open'
+            ? `<button class="btn btn-sm btn-teal" data-action="join" data-id="${e.queue_id}">Rejoin Queue</button>` : '')}</div>`;
   }},
   { id: 'notifications', label: 'Notifications', icon: 'bi-bell', async render() {
       const { notifications } = await API.get('/customer/notifications');
@@ -256,9 +258,14 @@ const providerViews = [
       return `<h3 class="fw-bold mb-3">Assigned Queue</h3>
         <button class="btn btn-teal mb-3" data-action="call-next">
           <i class="bi bi-megaphone me-2"></i>Call Next Customer</button>
-        <div class="card-panel">${entriesTable(active, (e) => e.status === 'serving'
-          ? `<button class="btn btn-sm btn-success" data-action="complete" data-id="${e.id}">Complete Service</button>`
-          : `<button class="btn btn-sm btn-teal" data-action="start" data-id="${e.id}">Start Service</button>`)}</div>`;
+        <div class="card-panel">${entriesTable(active, (e) =>
+          e.status === 'serving'
+            ? `<button class="btn btn-sm btn-success" data-action="complete" data-id="${e.id}">Complete Service</button>`
+            : e.status === 'called'
+              ? `<button class="btn btn-sm btn-teal" data-action="start" data-id="${e.id}">Start Service</button>`
+              : e.status === 'waiting'
+                ? '<small class="text-muted">Not arrived yet</small>'
+                : '<small class="text-muted">Press Call Next</small>')}</div>`;
   }},
   { id: 'history', label: 'Service History', icon: 'bi-clock-history', async render() {
       const { history } = await API.get('/provider/entries');
@@ -270,7 +277,7 @@ const providerViews = [
 const VIEWS = { customer: customerViews, receptionist: receptionistViews, provider: providerViews };
 const ROLE_LABELS = { customer: 'Customer', receptionist: 'Receptionist', provider: 'Service Provider', admin: 'Administrator' };
 
-async function showView(viewId) {
+async function showView(viewId, { silent = false } = {}) {
   const views = VIEWS[PROFILE.role] || [];
   const view = views.find((v) => v.id === viewId) || views[0];
   CURRENT_VIEW = view.id;
@@ -278,12 +285,28 @@ async function showView(viewId) {
   document.querySelectorAll('#sideMenu .menu-item').forEach((a) =>
     a.classList.toggle('active', a.dataset.view === view.id));
   const content = document.getElementById('content');
-  content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-teal"></div></div>';
+  const prevSvc = silent ? content.querySelector('[data-queue-filter="service"]')?.value : '';
+  const prevProv = silent ? content.querySelector('[data-queue-filter="provider"]')?.value : '';
+  if (!silent) {
+    content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-teal"></div></div>';
+  }
   try {
     content.innerHTML = await view.render();
+    if (silent && (prevSvc || prevProv)) {
+      const svcEl = content.querySelector('[data-queue-filter="service"]');
+      const provEl = content.querySelector('[data-queue-filter="provider"]');
+      if (svcEl && prevSvc) {
+        svcEl.value = prevSvc;
+        svcEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (provEl && prevProv) {
+        provEl.value = prevProv;
+        provEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
     bindForms();
   } catch (err) {
-    content.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+    if (!silent) content.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
   }
 }
 
@@ -413,3 +436,50 @@ async function initDashboard() {
 }
 
 document.addEventListener('DOMContentLoaded', initDashboard);
+
+/* Auto-refresh live queue views without interrupting forms or active inputs */
+setInterval(() => {
+  if (
+    document.visibilityState === 'visible' &&
+    PROFILE &&
+    CURRENT_VIEW &&
+    !document.querySelector('#content form') &&
+    !document.activeElement?.closest('#content input, #content select, #content textarea')
+  ) {
+    showView(CURRENT_VIEW, { silent: true });
+  }
+}, 15000);
+
+/* Notification bell + toast */
+let __qlSeenNotif = null;
+async function refreshBell() {
+  if (!PROFILE || PROFILE.role !== 'customer') return;
+  try {
+    const { notifications } = await API.get('/customer/notifications');
+    const unread = notifications.filter((n) => !n.is_read);
+    const badge = document.getElementById('bellBadge');
+    if (badge) {
+      badge.textContent = unread.length;
+      badge.classList.toggle('d-none', unread.length === 0);
+    }
+    if (__qlSeenNotif === null) {
+      __qlSeenNotif = unread[0]?.id || '';
+    } else if (unread.length && unread[0].id !== __qlSeenNotif) {
+      __qlSeenNotif = unread[0].id;
+      showToast(unread[0].message);
+    }
+  } catch (e) { /* silent */ }
+}
+function showToast(message) {
+  const t = document.createElement('div');
+  t.className = 'ql-toast';
+  t.innerHTML = '<i class="bi bi-bell-fill me-2"></i>' + esc(message);
+  document.body.appendChild(t);
+  setTimeout(() => t.classList.add('show'), 50);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 6000);
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#bellBtn') && PROFILE && PROFILE.role === 'customer') showView('notifications');
+});
+setInterval(refreshBell, 10000);
+setTimeout(refreshBell, 1500);

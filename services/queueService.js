@@ -85,6 +85,17 @@ async function recalculate(queueId) {
   const service = await store.get('services', queue.service_id);
   const avg = service?.average_duration || 15;
   const entries = await store.list('queue_entries', { queue_id: queueId });
+  // Auto no-show: called but never arrived within grace period
+  const policies = await store.list('queue_policies');
+  const grace = (policies[0]?.grace_period ?? 10) * 60000;
+  for (const e of entries.filter((x) => x.status === 'called' && x.called_at)) {
+    if (Date.now() - new Date(e.called_at).getTime() > grace) {
+      await store.update('queue_entries', e.id, { status: 'no_show', position: 0, estimated_waiting_time: 0 });
+      e.status = 'no_show';
+      await notifications.notify(e.customer_id, e.id, 'status',
+        'You were marked as no-show because you did not arrive in time. You can rejoin the queue from your history if it is still open.');
+    }
+  }
   const ordered = servingOrder(entries);
 
   for (let i = 0; i < ordered.length; i++) {

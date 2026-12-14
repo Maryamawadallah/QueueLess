@@ -6,7 +6,7 @@
   <title>Dashboard – QueueLess</title>
   <link href="/vendor/bootstrap.min.css" rel="stylesheet">
   <link href="/vendor/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="/css/style.css?v=sora5" rel="stylesheet">
+  <link href="/css/style.css?v=sora7" rel="stylesheet">
 </head>
 <body>
   <div class="dashboard">
@@ -39,10 +39,10 @@
         </div>
         
         <div class="d-flex align-items-center gap-4">
-          <!-- Static Bell Icon for Design (Optional) -->
-          <div class="position-relative d-none d-md-block" style="cursor: pointer;">
+          <!-- Notification Bell -->
+          <div class="position-relative" id="bellBtn" style="cursor: pointer;" title="Notifications">
             <i class="bi bi-bell fs-5 text-muted"></i>
-            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+            <span id="bellBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
           </div>
           
           <!-- User Chip (JS injects the name here) -->
@@ -63,8 +63,8 @@
 
   <script src="/vendor/bootstrap.bundle.min.js"></script>
   <script src="/js/api.js"></script>
-  <script src="/js/dashboard.js?v=sora6"></script>
+  <script src="/js/dashboard.js?v=sora7"></script>
   <script src="/js/admin.js"></script>
-  <script src="/js/i18n.js?v=sora6"></script>
+  <script src="/js/i18n.js?v=sora7"></script>
 </body>
 </html>
