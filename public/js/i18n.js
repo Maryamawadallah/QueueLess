@@ -110,6 +110,8 @@
     'My Active Services & Queues': 'خدماتي والطوابير النشطة',
     'e.g. Cardiology Checkup': 'مثال: كشف قلب',
     'Brief description of the service': 'وصف مختصر للخدمة',
+    'Your turn is now. Please arrive within': 'حان دورك الآن. يرجى الحضور خلال',
+    'minutes or your ticket becomes no-show.': 'دقائق وإلا سيتم تسجيل التذكرة كعدم حضور.',
   };
 
   const PATTERNS = [

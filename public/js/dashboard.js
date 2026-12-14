@@ -15,6 +15,21 @@ const statCard = (label, value, icon) => `
 
 const emptyState = (msg) => `<div class="empty-state"><i class="bi bi-inbox"></i>${esc(msg)}</div>`;
 
+function formatGraceLeft(calledAt) {
+  const left = 10 * 60000 - (Date.now() - new Date(calledAt).getTime());
+  if (left <= 0) return '00:00';
+  const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function graceAlertHtml(entry) {
+  if (!entry || entry.status !== 'called' || !entry.called_at) return '';
+  return `<div class="alert alert-warning mt-3 mb-0 fw-semibold">
+    <i class="bi bi-alarm me-2"></i>Your turn is now. Please arrive within
+    <span class="grace-timer" data-called="${esc(entry.called_at)}">${formatGraceLeft(entry.called_at)}</span>
+    minutes or your ticket becomes no-show.</div>`;
+}
+
 function queueCards(queues, actionHtml) {
   if (!queues.length) return emptyState('No queues available right now.');
   return `<div class="row g-3">${queues.map((q) => `
@@ -104,7 +119,7 @@ const customerViews = [
             <div class="ms-auto d-flex gap-2">
               <button class="btn btn-teal" data-action="arrive" data-id="${active.id}">Confirm Arrival</button>
               <button class="btn btn-outline-danger" data-action="cancel-entry" data-id="${active.id}">Cancel</button>
-            </div></div></div>` : ''}
+            </div></div>${graceAlertHtml(active)}</div>` : ''}
         <h5 class="fw-bold mt-4 mb-3">Available Queues</h5>
         ${queueBrowserHtml(queues.queues)}`;
   }},
@@ -148,6 +163,7 @@ const customerViews = [
             <button class="btn btn-teal" data-action="arrive" data-id="${e.id}">Confirm Arrival</button>
             <button class="btn btn-outline-danger" data-action="cancel-entry" data-id="${e.id}">Cancel Queue</button>
           </div></div>
+          ${graceAlertHtml(e)}
           <hr><p class="mb-0 text-muted">${esc(e.queue.service_name)} · ${esc(e.queue.provider_name)} ·
             ${esc(e.queue.location_name)} · Joined ${fmtTime(e.joined_at)}</p></div>`).join('')}`;
   }},
@@ -524,3 +540,10 @@ document.addEventListener('click', (e) => {
 });
 setInterval(refreshBell, 10000);
 setTimeout(refreshBell, 1500);
+
+/* Grace countdown timer for called customers */
+setInterval(() => {
+  document.querySelectorAll('.grace-timer').forEach((el) => {
+    el.textContent = formatGraceLeft(el.dataset.called);
+  });
+}, 1000);
