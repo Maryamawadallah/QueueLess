@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QueueLess – Smart Queue Management System</title>
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-queueless">
+    <div class="container">
+      <a class="navbar-brand" href="/">QueueLess</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="#how">How It Works</a></li>
+          <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="#roles">Who It's For</a></li>
+          <li class="nav-item ms-lg-3"><a class="nav-link" href="/login">Login</a></li>
+          <li class="nav-item"><a class="btn btn-green" href="/register">Get Started</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="container position-relative z-2">
+      <div class="row align-items-center">
+        
+        <!-- Left Content -->
+        <div class="col-lg-6 mb-5 mb-lg-0 position-relative z-3 reveal">
+          <div class="hero-eyebrow">SMART QUEUE MANAGEMENT</div>
+          <h1>Your place in line,<br><em class="text-green">without the line.</em></h1>
+          <p class="lead mt-3">Join clinic, dental and service-center queues from your phone. Get a queue number, follow your position and waiting time live, and arrive only when your turn is close.</p>
+          
+          <div class="d-flex gap-3 flex-wrap mt-4">
+            <a href="/register" class="btn btn-green btn-lg btn-shine">Join a Queue <i class="bi bi-arrow-right ms-1"></i></a>
+            <a href="#how" class="btn btn-outline-green btn-lg">See How It Works</a>
+          </div>
+          
+          <!-- Horizontal Stats -->
+          <div class="hero-stats d-flex flex-wrap gap-4 mt-5">
+            <div class="stat-item">
+              <span class="stat-val">24/7</span>
+              <span class="stat-lbl">Remote queue joining</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-val">Live</span>
+              <span class="stat-lbl">Position & wait updates</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-val">4 roles</span>
+              <span class="stat-lbl">One connected system</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Visual (The Arch and Ticket) -->
+        <div class="col-lg-6 position-relative reveal" style="transition-delay: 0.2s;">
+          <div class="hero-visual-wrap">
+            
+            <!-- Arch Background -->
+            <div class="hero-arch">
+              <img src="/assets/clinic.jpg" alt="Clinic reception" class="hero-arch-img">
+              <div class="hero-arch-overlay"></div>
+            </div>
+
+            <!-- Now Serving Badge -->
+            <div class="now-serving-badge">
+              <span class="pulse-dot"></span> Now serving Q-001
+            </div>
+
+            <!-- Floating Ticket -->
+            <div class="floating-ticket-wrap">
+              <div class="floating-ticket" id="wowTicket">
+                <div class="ticket-notch notch-left"></div>
+                <div class="ticket-notch notch-right"></div>
+                
+                <div class="ticket-header">GENERAL CONSULTATION</div>
+                <div class="ticket-number">Q-004</div>
+                
+                <div class="ticket-stats">
+                  <div class="t-stat">
+                    <div class="t-label">POSITION</div>
+                    <div class="t-val">3</div>
+                  </div>
+                  <div class="t-stat">
+                    <div class="t-label">ESTIMATED WAIT</div>
+                    <div class="t-val">30 min</div>
+                  </div>
+                </div>
+                
+                <div class="ticket-progress">
+                  <div class="ticket-progress-bar"></div>
+                </div>
+                
+                <div class="ticket-alert">
+                  <div class="alert-icon"><i class="bi bi-bell-fill"></i></div>
+                  <div class="alert-text">We will notify you when your turn is approaching</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- How It Works -->
+  <section id="how" class="section-pad bg-white">
+    <div class="container">
+      <div class="mb-5 reveal">
+        <div class="text-uppercase text-muted fw-bold small mb-2" style="letter-spacing: .1em;">HOW IT WORKS</div>
+        <h2 class="section-title">Four steps. Zero waiting room.</h2>
+      </div>
+      <div class="row g-5">
+        <div class="col-md-6 col-lg-3 step-card reveal">
+          <span class="step-num">01</span>
+          <h3>Browse Services</h3>
+          <p>Pick a clinic, dental center or service desk and choose what you need.</p>
+        </div>
+        <div class="col-md-6 col-lg-3 step-card reveal" style="transition-delay: 0.1s;">
+          <span class="step-num">02</span>
+          <h3>Join Remotely</h3>
+          <p>Take your queue number from your phone, wherever you are.</p>
+        </div>
+        <div class="col-md-6 col-lg-3 step-card reveal" style="transition-delay: 0.2s;">
+          <span class="step-num">03</span>
+          <h3>Track Your Turn</h3>
+          <p>Watch your position and estimated waiting time update live.</p>
+        </div>
+        <div class="col-md-6 col-lg-3 step-card reveal" style="transition-delay: 0.3s;">
+          <span class="step-num">04</span>
+          <h3>Arrive & Be Served</h3>
+          <p>Head over when your turn is close and walk straight in.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Where It Works -->
+  <section class="section-pad bg-green-light">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <div class="text-uppercase text-muted fw-bold small mb-2" style="letter-spacing: .1em;">WHERE IT WORKS</div>
+        <h2 class="section-title">Made for places people wait</h2>
+        <p class="section-subtitle mx-auto">From your phone to the front of the line, without ever standing in one.</p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4 reveal">
+          <div class="showcase-card">
+            <img src="/assets/clinic.jpg" alt="Clinic reception">
+            <div class="showcase-content">
+              <span class="showcase-label">HEALTHCARE</span>
+              <h3>Clinics</h3>
+              <p>Fewer crowded waiting rooms and a calmer front desk for every visit.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 reveal" style="transition-delay: 0.1s;">
+          <div class="showcase-card">
+            <img src="/assets/dental.jpg" alt="Dental checkup">
+            <div class="showcase-content">
+              <span class="showcase-label">DENTAL</span>
+              <h3>Dental Checkup</h3>
+              <p>Patients arrive just in time, so chairs stay busy and schedules stay on track.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 reveal" style="transition-delay: 0.2s;">
+          <div class="showcase-card">
+            <img src="/assets/support.png" alt="Customer support">
+            <div class="showcase-content">
+              <span class="showcase-label">SERVICE</span>
+              <h3>Customer Support</h3>
+              <p>Service counters stay organized with a fair, transparent turn order.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="section-pad features-section">
+    <div class="container">
+      <div class="row g-5">
+        <!-- Left side -->
+        <div class="col-lg-5 reveal">
+          <div class="features-left">
+            <div class="text-uppercase text-muted fw-bold small mb-2" style="letter-spacing: .1em;">FEATURES</div>
+            <h2 class="section-title">Everything a busy front desk <em class="text-green">needs</em></h2>
+            <p class="text-muted mt-3">Simple for customers, powerful for your team.</p>
+          </div>
+        </div>
+        
+        <!-- Right side -->
+        <div class="col-lg-7 reveal" style="transition-delay: 0.2s;">
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-icon"><i class="bi bi-phone"></i></div>
+              <div class="feature-text">
+                <h4>Remote Queue Joining</h4>
+                <p>Customers take a number from their phone, anywhere and anytime.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><i class="bi bi-clock"></i></div>
+              <div class="feature-text">
+                <h4>Estimated Waiting Time</h4>
+                <p>A live estimate keeps everyone informed and on schedule.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><i class="bi bi-bell"></i></div>
+              <div class="feature-text">
+                <h4>Smart Notifications</h4>
+                <p>Alerts go out as the turn gets close, so nobody misses it.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><i class="bi bi-star"></i></div>
+              <div class="feature-text">
+                <h4>Priority Management</h4>
+                <p>Urgent cases are handled by clear, fair and consistent rules.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+              <div class="feature-text">
+                <h4>Secure Role-Based Access</h4>
+                <p>Each role sees only what it needs, protected by secure login.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><i class="bi bi-bar-chart"></i></div>
+              <div class="feature-text">
+                <h4>Reports & History</h4>
+                <p>Review past visits, waiting times and service activity at a glance.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roles -->
+  <section id="roles" class="section-pad roles-section">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-3 reveal">
+        <div>
+          <div class="text-uppercase text-muted fw-bold small mb-2" style="letter-spacing: .1em;">WHO IT'S FOR</div>
+          <h2 class="section-title mb-0">One system, <em class="text-green">four roles</em></h2>
+        </div>
+        <p class="text-muted mb-0">Everyone in the queue gets the tools they need.</p>
+      </div>
+      
+      <div class="row g-4">
+        <div class="col-md-6 reveal">
+          <div class="role-card dark">
+            <div>
+              <span class="role-label">ROLE 01</span>
+              <h3>Customers</h3>
+              <p>Join queues remotely, track turns and get notified in time.</p>
+            </div>
+            <div class="role-icon"><i class="bi bi-person"></i></div>
+          </div>
+        </div>
+        <div class="col-md-6 reveal" style="transition-delay: 0.1s;">
+          <div class="role-card light">
+            <div>
+              <span class="role-label">ROLE 02</span>
+              <h3>Receptionists</h3>
+              <p>Manage the live queue, check people in and call the next number.</p>
+            </div>
+            <div class="role-icon"><i class="bi bi-headset"></i></div>
+          </div>
+        </div>
+        <div class="col-md-6 reveal" style="transition-delay: 0.2s;">
+          <div class="role-card light">
+            <div>
+              <span class="role-label">ROLE 03</span>
+              <h3>Service Providers</h3>
+              <p>See who is next and serve without idle gaps between visits.</p>
+            </div>
+            <div class="role-icon"><i class="bi bi-person-plus"></i></div>
+          </div>
+        </div>
+        <div class="col-md-6 reveal" style="transition-delay: 0.3s;">
+          <div class="role-card dark">
+            <div>
+              <span class="role-label">ROLE 04</span>
+              <h3>Administrators</h3>
+              <p>Set up services, users and rules, and review every report.</p>
+            </div>
+            <div class="role-icon"><i class="bi bi-shield-lock"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="pb-5 pt-2 bg-green-light reveal">
+    <div class="container">
+      <div class="cta-band">
+        <div class="row align-items-center">
+          <div class="col-lg-8 position-relative z-1">
+            <h2>Ready to skip the <em>waiting room?</em></h2>
+            <p>Join a queue from your phone and arrive only when it's almost your turn.</p>
+            <a href="/register" class="btn btn-white mt-2 btn-shine">Get Started <i class="bi bi-arrow-right ms-1"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6 mb-4 mb-md-0">
+          <div class="brand">QueueLess</div>
+          <p>Smart queue management for clinics, dental<br>centers and service centers.</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <a href="#how" class="me-4">How It Works</a>
+          <a href="#features" class="me-4">Features</a>
+          <a href="#roles">Who It's For</a>
+        </div>
+      </div>
+      <div class="footer-bottom d-flex justify-content-between flex-wrap gap-2">
+        <span>&copy; 2026 QueueLess. All rights reserved.</span>
+        <span>University Software Engineering Project</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/vendor/bootstrap.bundle.min.js"></script>
+  
+  <!-- Script for Animations & Interactivity -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Scroll Reveal Animation
+      const revealElements = document.querySelectorAll('.reveal');
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      revealElements.forEach(el => revealObserver.observe(el));
+
+      // 2. 3D Tilt Effect for Hero Ticket
+      const ticket = document.getElementById('wowTicket');
+      if (ticket) {
+        ticket.addEventListener('mousemove', (e) => {
+          const rect = ticket.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          const rotateX = ((y - centerY) / centerY) * -15;
+          const rotateY = ((x - centerX) / centerX) * 15;
+          ticket.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+        });
+
+        ticket.addEventListener('mouseleave', () => {
+          ticket.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale(1)`;
+        });
+      }
+    });
+  </script>
+  <script src="/js/i18n.js"></script>
+</body>
+</html>
