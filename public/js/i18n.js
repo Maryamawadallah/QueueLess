@@ -92,6 +92,12 @@
     'serving': 'قيد الخدمة', 'completed': 'مكتمل', 'cancelled': 'ملغي', 'no_show': 'لم يحضر',
     'open': 'مفتوح', 'closed': 'مغلق', 'customer': 'عميل', 'receptionist': 'موظف استقبال',
     'provider': 'مقدم خدمة', 'admin': 'مسؤول',
+    'Step 1: choose a service or doctor. Step 2: join their queue.': 'الخطوة 1: اختر الخدمة أو الطبيب. الخطوة 2: انضم إلى الطابور.',
+    '1. Choose service': '1. اختر الخدمة',
+    '2. Choose doctor / provider': '2. اختر الطبيب / مقدم الخدمة',
+    'All services': 'كل الخدمات',
+    'All providers': 'كل مقدمي الخدمة',
+    'Choose Service': 'اختر الخدمة',
   };
 
   const PATTERNS = [

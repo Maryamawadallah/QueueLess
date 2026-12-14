@@ -3,6 +3,8 @@
 // this file only decides what to show.
 let PROFILE = null;
 let CURRENT_VIEW = null;
+let AVAILABLE_QUEUES = [];
+let PRESELECTED_SERVICE = '';
 
 const statCard = (label, value, icon) => `
   <div class="col-md-3 col-sm-6"><div class="stat-card">
@@ -28,6 +30,39 @@ function queueCards(queues, actionHtml) {
         · <i class="bi bi-clock text-teal"></i> ~${q.estimated_wait} min wait</p>
       ${actionHtml ? actionHtml(q) : ''}
     </div></div>`).join('')}</div>`;
+}
+
+function queueBrowserHtml(queues, preselectedService = '') {
+  AVAILABLE_QUEUES = queues;
+  const services = [...new Set(queues.map((q) => q.service_name))];
+  const svc = services.includes(preselectedService) ? preselectedService : '';
+  const providers = [...new Set(
+    queues.filter((q) => !svc || q.service_name === svc).map((q) => q.provider_name)
+  )];
+  const initialList = queues.filter((q) => !svc || q.service_name === svc);
+  const joinBtn = (q) => `<button class="btn btn-teal w-100" data-action="join" data-id="${q.id}">Join Queue</button>`;
+
+  return `<div class="queue-browser">
+    <div class="card-panel mb-3">
+      <div class="row g-2">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">1. Choose service</label>
+          <select class="form-select" data-queue-filter="service">
+            <option value="">All services</option>
+            ${services.map((s) => `<option value="${esc(s)}" ${s === svc ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">2. Choose doctor / provider</label>
+          <select class="form-select" data-queue-filter="provider">
+            <option value="">All providers</option>
+            ${providers.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="queues-list">${queueCards(initialList, joinBtn)}</div>
+  </div>`;
 }
 
 function entriesTable(entries, actionsHtml) {
@@ -71,24 +106,30 @@ const customerViews = [
               <button class="btn btn-outline-danger" data-action="cancel-entry" data-id="${active.id}">Cancel</button>
             </div></div></div>` : ''}
         <h5 class="fw-bold mt-4 mb-3">Available Queues</h5>
-        ${queueCards(queues.queues, (q) => `<button class="btn btn-teal w-100" data-action="join" data-id="${q.id}">Join Queue</button>`)}`;
+        ${queueBrowserHtml(queues.queues)}`;
   }},
   { id: 'services', label: 'Browse Services', icon: 'bi-grid', async render() {
       const [{ services }, { queues }] = await Promise.all([API.get('/services'), API.get('/queues')]);
       return `<h3 class="fw-bold mb-3">Services & Locations</h3>
         <div class="row g-3 mb-4">${services.map((s) => `
-          <div class="col-md-4"><div class="feature-card">
+          <div class="col-md-4"><div class="feature-card d-flex flex-column">
             <div class="feature-icon"><i class="bi bi-clipboard2-pulse"></i></div>
             <h5>${esc(s.name)}</h5><p class="text-muted">${esc(s.description || '')}</p>
-            <span class="badge bg-light text-dark"><i class="bi bi-clock me-1"></i>Avg ${s.average_duration} min</span>
+            <div class="mt-auto d-flex justify-content-between align-items-center gap-2 pt-2">
+              <span class="badge bg-light text-dark"><i class="bi bi-clock me-1"></i>Avg ${s.average_duration} min</span>
+              <button class="btn btn-sm btn-outline-teal" data-action="pick-service" data-service="${esc(s.name)}">Choose Service</button>
+            </div>
           </div></div>`).join('')}</div>
         <h5 class="fw-bold mb-3">Providers & Locations</h5>
         ${queueCards(queues)}`;
   }},
   { id: 'queues', label: 'Available Queues', icon: 'bi-people', async render() {
       const { queues } = await API.get('/queues');
-      return `<h3 class="fw-bold mb-3">Available Queues</h3>
-        ${queueCards(queues, (q) => `<button class="btn btn-teal w-100" data-action="join" data-id="${q.id}">Join Queue</button>`)}`;
+      const svc = PRESELECTED_SERVICE;
+      PRESELECTED_SERVICE = '';
+      return `<h3 class="fw-bold mb-1">Available Queues</h3>
+        <p class="text-muted mb-3">Step 1: choose a service or doctor. Step 2: join their queue.</p>
+        ${queueBrowserHtml(queues, svc)}`;
   }},
   { id: 'myqueue', label: 'My Queue', icon: 'bi-ticket-perforated', async render() {
       const { active } = await API.get('/customer/entries');
@@ -281,6 +322,10 @@ document.addEventListener('click', async (e) => {
   if (!btn) return;
   const { action, id } = btn.dataset;
   try {
+    if (action === 'pick-service') {
+      PRESELECTED_SERVICE = btn.dataset.service || '';
+      return showView('queues');
+    }
     if (action === 'join') {
       const { entry } = await API.post('/customer/join', { queue_id: id });
       toast(`You joined the queue. Your number is ${entry.queue_number}`);
@@ -305,6 +350,33 @@ document.addEventListener('click', async (e) => {
 });
 
 document.addEventListener('change', async (e) => {
+  const filterEl = e.target.closest('[data-queue-filter]');
+  if (filterEl) {
+    const scope = filterEl.closest('.queue-browser');
+    const svcSelect = scope?.querySelector('[data-queue-filter="service"]');
+    const provSelect = scope?.querySelector('[data-queue-filter="provider"]');
+    const svc = svcSelect?.value || '';
+
+    if (filterEl.dataset.queueFilter === 'service' && provSelect) {
+      const prevProv = provSelect.value;
+      const validProviders = [...new Set(
+        AVAILABLE_QUEUES.filter((q) => !svc || q.service_name === svc).map((q) => q.provider_name)
+      )];
+      provSelect.innerHTML = `<option value="">All providers</option>` +
+        validProviders.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+      provSelect.value = validProviders.includes(prevProv) ? prevProv : '';
+    }
+
+    const prov = provSelect?.value || '';
+    const filtered = AVAILABLE_QUEUES.filter((q) =>
+      (!svc || q.service_name === svc) && (!prov || q.provider_name === prov));
+    const listEl = scope?.querySelector('.queues-list');
+    if (listEl) {
+      listEl.innerHTML = queueCards(filtered, (q) => `<button class="btn btn-teal w-100" data-action="join" data-id="${q.id}">Join Queue</button>`);
+    }
+    return;
+  }
+
   const el = e.target.closest('[data-change]');
   if (!el) return;
   try {
