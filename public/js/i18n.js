@@ -44,6 +44,8 @@
     'Join a queue from your phone and arrive only when it\'s almost your turn.': 'انضم إلى طابور من هاتفك واحضر فقط عندما يقترب دورك.',
     'Join queues remotely, track your position live, and arrive just in time.': 'انضم عن بُعد، وتابع موقعك مباشرة، واحضر في الوقت المناسب.',
     'University Software Engineering Project': 'مشروع هندسة برمجيات جامعي',
+    'Position & wait updates': 'تحديثات الموقع والانتظار', '4 roles': '4 أدوار',
+    'One connected system': 'نظام واحد متكامل', '24/7': '24/7',
     // Auth
     'Welcome back': 'مرحبًا بعودتك', 'Log in to your dashboard to manage your queue.': 'سجل الدخول إلى لوحتك لإدارة طابورك.',
     'Create an account': 'إنشاء حساب', 'Register as a customer and start joining queues.': 'سجل كعميل وابدأ الانضمام إلى الطوابير.',
@@ -98,9 +100,10 @@
     [/^(\d+) min$/, '$1 دقيقة'],
     [/^Avg (\d+) min$/, 'المتوسط $1 دقيقة'],
     [/^Welcome, (.+) 👋$/, 'مرحبًا، $1 👋'],
+    [/^Now serving (.+)$/, 'يُخدم الآن $1'],
   ];
 
-  let lang = localStorage.getItem('ql-lang') || 'en';
+  let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('ql-lang') || 'en';
   const originals = new WeakMap();
 
   function translateText(text) {
