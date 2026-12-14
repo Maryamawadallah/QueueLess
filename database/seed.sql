@@ -49,11 +49,18 @@ declare
   v_q4 uuid;
   v_cust uuid;
   v_no_show_id uuid;
+  v_q2_num text;
 begin
-  select id into v_q1 from public.queues
-    where service_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
-      and provider_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd'
-      and queue_date = current_date limit 1;
+  -- Prefer the queue owned by provider@queueless.com if already created by setup-accounts.
+  select q.id into v_q1
+  from public.queues q
+  join public.service_providers sp on sp.id = q.provider_id
+  left join public.profiles p on p.id = sp.profile_id
+  where q.queue_date = current_date
+    and (p.email = 'provider@queueless.com' or sp.id = 'dddddddd-dddd-dddd-dddd-dddddddddddd')
+  order by (p.email = 'provider@queueless.com') desc nulls last
+  limit 1;
+
   select id into v_q2 from public.queues
     where service_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
       and provider_id = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee'
@@ -81,8 +88,9 @@ begin
   if v_cust is not null and v_q2 is not null and not exists (
     select 1 from public.queue_entries where queue_id = v_q2 and customer_id = v_cust
   ) then
+    v_q2_num := 'Q-' || lpad(((select count(*) from public.queue_entries where queue_id = v_q2) + 1)::text, 3, '0');
     insert into public.queue_entries (queue_id, customer_id, queue_number, position, status, priority_level, joined_at, called_at)
-    values (v_q2, v_cust, 'Q-001', 0, 'no_show', 0, now() - interval '45 minutes', now() - interval '20 minutes')
+    values (v_q2, v_cust, v_q2_num, 0, 'no_show', 0, now() - interval '45 minutes', now() - interval '20 minutes')
     returning id into v_no_show_id;
 
     insert into public.notifications (customer_id, queue_entry_id, type, message, is_read)
