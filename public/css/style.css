@@ -1859,7 +1859,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="password"] { di
   .hero-stats .stat-lbl { font-size: .78rem; }
   .floating-ticket-wrap { margin-top: 1rem; position: relative; z-index: 6; }
   .lang-toggle { font-size: .85rem; padding: .42rem .8rem; opacity: .94; }
-  section, .section-pad, .hero { overflow-x: clip; }
+  section, .section-pad, .hero, .dashboard, .main-area { overflow-x: clip; }
   .reveal { transform: translateY(16px); }
 }
 html[dir="rtl"] .row { margin-right: 0; margin-left: 0; }

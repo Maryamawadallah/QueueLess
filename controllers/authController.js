@@ -6,6 +6,9 @@ const { requireFields } = require('../utils/helpers');
 async function register(req, res, next) {
   try {
     requireFields(req.body, ['full_name', 'email', 'phone', 'password']);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(req.body.email).trim())) {
+      return res.status(400).json({ error: 'Please enter a valid email address' });
+    }
     if (req.body.password.length < 6) {
       return res.status(400).json({ error: 'Password must be at least 6 characters' });
     }

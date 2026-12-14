@@ -11,14 +11,23 @@ async function myCustomer(req) {
   return customer;
 }
 
+async function gracePeriodMinutes() {
+  const policies = await store.list('queue_policies');
+  return policies[0]?.grace_period ?? 10;
+}
+
 async function dashboard(req, res, next) {
   try {
     const customer = await myCustomer(req);
-    const entries = await queueService.enrichedEntries((e) => e.customer_id === customer.id);
+    const [entries, gracePeriod] = await Promise.all([
+      queueService.enrichedEntries((e) => e.customer_id === customer.id),
+      gracePeriodMinutes(),
+    ]);
     res.json({
       active: entries.filter(isActive),
       historyCount: entries.filter((e) => !isActive(e)).length,
       unread: (await notificationService.listForCustomer(customer.id)).filter((n) => !n.is_read).length,
+      gracePeriod,
     });
   } catch (err) { next(err); }
 }
@@ -35,10 +44,14 @@ async function join(req, res, next) {
 async function myEntries(req, res, next) {
   try {
     const customer = await myCustomer(req);
-    const entries = await queueService.enrichedEntries((e) => e.customer_id === customer.id);
+    const [entries, gracePeriod] = await Promise.all([
+      queueService.enrichedEntries((e) => e.customer_id === customer.id),
+      gracePeriodMinutes(),
+    ]);
     res.json({
       active: entries.filter(isActive),
       history: entries.filter((e) => !isActive(e)),
+      gracePeriod,
     });
   } catch (err) { next(err); }
 }

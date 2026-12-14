@@ -66,7 +66,8 @@ async function callNext(req, res, next) {
     await queueService.expireCalledEntries(queue.id);
     const all = await store.list('queue_entries', { queue_id: queue.id });
     const ordered = queueService.servingOrder(all);
-    const nextEntry = ordered.find((e) => ['waiting', 'arrived', 'late'].includes(e.status));
+    const nextEntry = ordered.find((e) => ['arrived', 'late'].includes(e.status))
+      || ordered.find((e) => e.status === 'waiting');
     if (!nextEntry) {
       throw httpError(400, ordered.some((e) => e.status === 'called')
         ? 'A customer is already called and within their grace period'

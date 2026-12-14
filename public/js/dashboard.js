@@ -15,18 +15,19 @@ const statCard = (label, value, icon) => `
 
 const emptyState = (msg) => `<div class="empty-state"><i class="bi bi-inbox"></i>${esc(msg)}</div>`;
 
-function formatGraceLeft(calledAt) {
-  const left = 10 * 60000 - (Date.now() - new Date(calledAt).getTime());
+function formatGraceLeft(calledAt, graceMin = 10) {
+  const left = Number(graceMin || 10) * 60000 - (Date.now() - new Date(calledAt).getTime());
   if (left <= 0) return '00:00';
   const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
   return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
 }
 
-function graceAlertHtml(entry) {
+function graceAlertHtml(entry, graceMin = 10) {
   if (!entry || entry.status !== 'called' || !entry.called_at) return '';
+  const mins = Number(graceMin || 10);
   return `<div class="alert alert-warning mt-3 mb-0 fw-semibold">
     <i class="bi bi-alarm me-2"></i>Your turn is now. Please arrive within
-    <span class="grace-timer" data-called="${esc(entry.called_at)}">${formatGraceLeft(entry.called_at)}</span>
+    <span class="grace-timer" data-called="${esc(entry.called_at)}" data-grace="${mins}">${formatGraceLeft(entry.called_at, mins)}</span>
     minutes or your ticket becomes no-show.</div>`;
 }
 
@@ -101,7 +102,8 @@ function entriesTable(entries, actionsHtml) {
 const customerViews = [
   { id: 'home', label: 'Dashboard', icon: 'bi-speedometer2', async render() {
       const [dash, queues] = await Promise.all([API.get('/customer/dashboard'), API.get('/queues')]);
-      const active = dash.active[0];
+      const active = dash.active.find((e) => e.status === 'called') || dash.active[0];
+      const grace = dash.gracePeriod || 10;
       return `
         <h3 class="fw-bold">Welcome, ${esc(PROFILE.full_name)} 👋</h3>
         <p class="text-muted">Join a queue remotely and track your turn in real time.</p>
@@ -119,7 +121,7 @@ const customerViews = [
             <div class="ms-auto d-flex gap-2">
               <button class="btn btn-teal" data-action="arrive" data-id="${active.id}">Confirm Arrival</button>
               <button class="btn btn-outline-danger" data-action="cancel-entry" data-id="${active.id}">Cancel</button>
-            </div></div>${graceAlertHtml(active)}</div>` : ''}
+            </div></div>${graceAlertHtml(active, grace)}</div>` : ''}
         <h5 class="fw-bold mt-4 mb-3">Available Queues</h5>
         ${queueBrowserHtml(queues.queues)}`;
   }},
@@ -147,7 +149,8 @@ const customerViews = [
         ${queueBrowserHtml(queues, svc)}`;
   }},
   { id: 'myqueue', label: 'My Queue', icon: 'bi-ticket-perforated', async render() {
-      const { active } = await API.get('/customer/entries');
+      const { active, gracePeriod } = await API.get('/customer/entries');
+      const grace = gracePeriod || 10;
       if (!active.length) return `<h3 class="fw-bold mb-3">My Queue</h3>
         <div class="card-panel">${emptyState('You are not in any queue right now.')}
         <div class="text-center"><button class="btn btn-teal" data-nav="queues">Browse Queues</button></div></div>`;
@@ -163,7 +166,7 @@ const customerViews = [
             <button class="btn btn-teal" data-action="arrive" data-id="${e.id}">Confirm Arrival</button>
             <button class="btn btn-outline-danger" data-action="cancel-entry" data-id="${e.id}">Cancel Queue</button>
           </div></div>
-          ${graceAlertHtml(e)}
+          ${graceAlertHtml(e, grace)}
           <hr><p class="mb-0 text-muted">${esc(e.queue.service_name)} · ${esc(e.queue.provider_name)} ·
             ${esc(e.queue.location_name)} · Joined ${fmtTime(e.joined_at)}</p></div>`).join('')}`;
   }},
@@ -407,14 +410,15 @@ document.addEventListener('click', async (e) => {
     if (action === 'join') {
       const { entry } = await API.post('/customer/join', { queue_id: id });
       toast(`You joined the queue. Your number is ${entry.queue_number}`);
+      refreshBell();
       return showView('myqueue');
     }
-    if (action === 'arrive') { await API.post(`/customer/entries/${id}/arrive`); toast('Arrival confirmed'); }
+    if (action === 'arrive') { await API.post(`/customer/entries/${id}/arrive`); toast('Arrival confirmed'); refreshBell(); }
     if (action === 'cancel-entry') {
       if (!confirm('Cancel your queue entry?')) return;
-      await API.post(`/customer/entries/${id}/cancel`); toast('Entry cancelled');
+      await API.post(`/customer/entries/${id}/cancel`); toast('Entry cancelled'); refreshBell();
     }
-    if (action === 'mark-read') await API.patch(`/customer/notifications/${id}/read`);
+    if (action === 'mark-read') { await API.patch(`/customer/notifications/${id}/read`); refreshBell(); }
     if (action === 'call-next') {
       const data = await API.post('/provider/call-next', {});
       toast(data.message);
@@ -542,12 +546,12 @@ setTimeout(refreshBell, 1500);
 /* Grace countdown timer for called customers */
 setInterval(() => {
   document.querySelectorAll('.grace-timer').forEach((el) => {
-    const text = formatGraceLeft(el.dataset.called);
+    const text = formatGraceLeft(el.dataset.called, el.dataset.grace);
     el.textContent = text;
     if (text === '00:00' && !el.dataset.expired) {
       el.dataset.expired = '1';
       if (typeof showView === 'function' && CURRENT_VIEW) {
-        setTimeout(() => showView(CURRENT_VIEW, { silent: true }), 1000);
+        setTimeout(() => showView(CURRENT_VIEW, { silent: true }), 1500);
       }
     }
   });
