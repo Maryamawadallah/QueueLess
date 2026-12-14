@@ -1853,10 +1853,11 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="password"] { di
 
 /* ===== Mobile/RTL corrections from real iPhone screenshots ===== */
 @media (max-width: 767.98px) {
-  .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; text-align: center; }
+  /* !important needed: Bootstrap .d-flex/.gap-4/.mt-5 utilities use it too */
+  .hero-stats { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: .5rem !important; margin-top: 1.5rem !important; text-align: center; }
   .hero-stats .stat-val { font-size: 1.05rem; }
   .hero-stats .stat-lbl { font-size: .78rem; }
-  .floating-ticket-wrap { margin-top: -1.4rem; position: relative; z-index: 6; }
+  .floating-ticket-wrap { margin-top: 1rem; position: relative; z-index: 6; }
   .lang-toggle { font-size: .85rem; padding: .42rem .8rem; opacity: .94; }
   section, .section-pad, .hero { overflow-x: clip; }
   .reveal { transform: translateY(16px); }
@@ -1867,4 +1868,28 @@ html[dir="rtl"] .row > * { padding-right: .75rem; padding-left: .75rem; }
   html[dir="rtl"] .row > * { padding-right: 0; padding-left: 0; }
   html[dir="rtl"] .step-card, html[dir="rtl"] .section-title, html[dir="rtl"] .section-subtitle { text-align: right; }
   html[dir="rtl"] .hero-stats .stat-item { align-items: center; }
+}
+
+/* ===== Dashboard tables on phones: swipe sideways, readable cells ===== */
+@media (max-width: 767.98px) {
+  .card-panel { overflow: hidden; }
+  .table-responsive { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+    margin: 0 -1.1rem; padding: 0 1.1rem; scrollbar-width: thin; }
+  .table-responsive .table { min-width: 620px; }
+  .table > thead th { white-space: nowrap; }
+  .table > tbody td { white-space: normal; word-break: break-word; min-width: 92px; }
+  .table > tbody td:first-child { min-width: 130px; font-weight: 600; }
+  .table .btn-sm { min-height: 38px; white-space: nowrap; }
+  .table select.form-select-sm { min-width: 118px; }
+}
+
+/* Providers table (4 cols) should nearly fit a phone; hint that it swipes */
+@media (max-width: 767.98px) {
+  .table-responsive .table { min-width: 560px; }
+  .table > thead th { font-size: .68rem; letter-spacing: .03em; }
+  .table > tbody td { font-size: .86rem; padding: .7rem .6rem; }
+  .table-responsive { position: relative; }
+  .table-responsive::after { content: '⇆'; position: sticky; left: calc(100% - 34px); bottom: 6px;
+    display: inline-block; background: var(--green-dark); color: #fff; border-radius: 999px;
+    padding: .1rem .55rem; font-size: .8rem; opacity: .85; pointer-events: none; }
 }
