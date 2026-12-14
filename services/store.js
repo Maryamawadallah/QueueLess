@@ -51,6 +51,7 @@ function seedDemo() {
       { id: 'p-1', profile_id: 'u-provider', location_id: 'loc-1', specialization: 'General Medicine', display_name: 'Dr. Ahmed Samy', is_active: true },
       { id: 'p-2', profile_id: null, location_id: 'loc-2', specialization: 'Dentistry', display_name: 'Dr. Laila Hassan', is_active: true },
       { id: 'p-3', profile_id: null, location_id: 'loc-1', specialization: 'Customer Support', display_name: 'Karim Nasser', is_active: true },
+      { id: 'p-4', profile_id: null, location_id: 'loc-2', specialization: 'General Medicine', display_name: 'Dr. Tarek Mansour', is_active: true },
     ],
     locations: [
       { id: 'loc-1', name: 'City Clinic – Nasr City', address: '12 Mostafa El-Nahas St, Cairo', description: 'Main clinic branch', is_active: true },
@@ -65,11 +66,16 @@ function seedDemo() {
       { id: 'q-1', service_id: 's-1', provider_id: 'p-1', location_id: 'loc-1', queue_date: today(), status: 'open' },
       { id: 'q-2', service_id: 's-2', provider_id: 'p-2', location_id: 'loc-2', queue_date: today(), status: 'open' },
       { id: 'q-3', service_id: 's-3', provider_id: 'p-3', location_id: 'loc-1', queue_date: today(), status: 'open' },
+      { id: 'q-4', service_id: 's-1', provider_id: 'p-4', location_id: 'loc-2', queue_date: today(), status: 'open' },
     ],
     queue_entries: [
       { id: 'e-1', queue_id: 'q-1', customer_id: 'c-2', queue_number: 'Q-001', position: 1, status: 'arrived', priority_level: 0, joined_at: minutesAgo(25), arrival_time: minutesAgo(5), called_at: null, service_start_time: null, service_end_time: null, service_duration: null, estimated_waiting_time: 0 },
+      { id: 'e-2', queue_id: 'q-2', customer_id: 'c-1', queue_number: 'Q-001', position: 0, status: 'no_show', priority_level: 0, joined_at: minutesAgo(45), arrival_time: null, called_at: minutesAgo(20), service_start_time: null, service_end_time: null, service_duration: null, estimated_waiting_time: 0 },
+      { id: 'e-3', queue_id: 'q-4', customer_id: 'c-2', queue_number: 'Q-001', position: 1, status: 'waiting', priority_level: 0, joined_at: minutesAgo(10), arrival_time: null, called_at: null, service_start_time: null, service_end_time: null, service_duration: null, estimated_waiting_time: 0 },
     ],
-    notifications: [],
+    notifications: [
+      { id: 'n-1', customer_id: 'c-1', queue_entry_id: 'e-2', type: 'status', message: 'You were marked as no-show because you did not arrive in time. You can rejoin the queue from your history if it is still open.', is_read: false, created_at: minutesAgo(10) },
+    ],
     queue_policies: [
       { id: 'pol-1', grace_period: 10, priority_rules: 'Urgent (2) before Priority (1) before Normal (0); same level follows joining time.', no_show_rules: 'Mark no-show after the grace period passes with no arrival.', updated_at: minutesAgo(60) },
     ],
