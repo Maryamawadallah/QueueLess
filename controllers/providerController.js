@@ -3,7 +3,7 @@
 const store = require('../services/store');
 const queueService = require('../services/queueService');
 const { httpError } = require('../services/authService');
-const { isActive } = require('../utils/helpers');
+const { requireFields, isActive } = require('../utils/helpers');
 
 async function myProvider(req) {
   const row = await store.find('service_providers', { profile_id: req.user.id });
@@ -105,4 +105,81 @@ async function completeService(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { dashboard, entries, callNext, startService, completeService };
+async function services(req, res, next) {
+  try {
+    const me = await myProvider(req);
+    const [allServices, allLocations, queues] = await Promise.all([
+      store.list('services'),
+      store.list('locations'),
+      queueService.enrichedQueues((q) => q.provider_id === me.id),
+    ]);
+    res.json({
+      services: allServices.filter((s) => s.is_active !== false),
+      locations: allLocations.filter((l) => l.is_active !== false),
+      queues,
+      defaultLocationId: me.location_id || allLocations[0]?.id || '',
+    });
+  } catch (err) { next(err); }
+}
+
+async function createService(req, res, next) {
+  try {
+    const me = await myProvider(req);
+    requireFields(req.body, ['name']);
+    const name = String(req.body.name).trim();
+    const description = String(req.body.description || '').trim();
+    const averageDuration = Number(req.body.average_duration || 15);
+    if (!Number.isFinite(averageDuration) || averageDuration < 1) {
+      throw httpError(400, 'Average duration must be at least 1 minute');
+    }
+
+    const locations = (await store.list('locations')).filter((l) => l.is_active !== false);
+    const locationId = req.body.location_id || me.location_id || locations[0]?.id;
+    if (!locationId || !locations.some((l) => l.id === locationId)) {
+      throw httpError(400, 'Valid location is required');
+    }
+
+    const allServices = await store.list('services');
+    let service = allServices.find(
+      (s) => s.is_active !== false && s.name.trim().toLowerCase() === name.toLowerCase()
+    );
+    if (!service) {
+      service = await store.insert('services', {
+        name,
+        description,
+        average_duration: Math.round(averageDuration),
+        is_active: true,
+      });
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const existingQueues = await store.list('queues', {
+      service_id: service.id,
+      provider_id: me.id,
+      queue_date: today,
+    });
+    let queue = existingQueues[0];
+    if (queue) {
+      if (queue.status === 'open') {
+        throw httpError(409, 'You already have an open queue for this service today');
+      }
+      queue = await store.update('queues', queue.id, { status: 'open', location_id: locationId });
+    } else {
+      queue = await store.insert('queues', {
+        service_id: service.id,
+        provider_id: me.id,
+        location_id: locationId,
+        queue_date: today,
+        status: 'open',
+      });
+    }
+
+    res.status(201).json({
+      service,
+      queue,
+      message: `Service "${service.name}" added and queue opened for today`,
+    });
+  } catch (err) { next(err); }
+}
+
+module.exports = { dashboard, entries, services, createService, callNext, startService, completeService };

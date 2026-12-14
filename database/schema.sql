@@ -249,6 +249,9 @@ create policy services_select on public.services for select using (true);
 drop policy if exists services_admin on public.services;
 create policy services_admin on public.services for all
   using (public.is_admin()) with check (public.is_admin());
+drop policy if exists services_provider_insert on public.services;
+create policy services_provider_insert on public.services for insert
+  with check (public.current_role() in ('provider','admin'));
 
 drop policy if exists locations_select on public.locations;
 create policy locations_select on public.locations for select using (true);

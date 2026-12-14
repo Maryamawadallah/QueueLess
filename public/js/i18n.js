@@ -101,6 +101,15 @@
     'Rejoin Queue': 'إعادة الانضمام للطابور',
     'Not arrived yet': 'لم يصل بعد',
     'Press Call Next': 'اضغط استدعاء التالي',
+    'My Services': 'خدماتي',
+    'Add New Service': 'إضافة خدمة جديدة',
+    'Add Service': 'إضافة خدمة',
+    'Service Name': 'اسم الخدمة',
+    'Average Duration (min)': 'متوسط المدة (بالدقائق)',
+    'Description': 'الوصف',
+    'My Active Services & Queues': 'خدماتي والطوابير النشطة',
+    'e.g. Cardiology Checkup': 'مثال: كشف قلب',
+    'Brief description of the service': 'وصف مختصر للخدمة',
   };
 
   const PATTERNS = [

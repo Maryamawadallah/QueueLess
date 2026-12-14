@@ -46,6 +46,8 @@ router.patch('/receptionist/entries/:id/priority', receptionist.updatePriority);
 router.use('/provider', requireAuth, requireRole('provider'));
 router.get('/provider/dashboard', provider.dashboard);
 router.get('/provider/entries', provider.entries);
+router.get('/provider/services', provider.services);
+router.post('/provider/services', provider.createService);
 router.post('/provider/call-next', provider.callNext);
 router.post('/provider/entries/:id/start', provider.startService);
 router.post('/provider/entries/:id/complete', provider.completeService);

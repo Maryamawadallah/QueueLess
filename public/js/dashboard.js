@@ -249,8 +249,12 @@ const providerViews = [
           ${statCard('Now Serving', d.serving ? d.serving.queue_number : '—', 'bi-person-check')}
           ${statCard('Completed Services', d.completed, 'bi-check2-circle')}
         </div>
-        <button class="btn btn-teal btn-lg mb-4" data-action="call-next">
-          <i class="bi bi-megaphone me-2"></i>Call Next Customer</button>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <button class="btn btn-teal btn-lg" data-action="call-next">
+            <i class="bi bi-megaphone me-2"></i>Call Next Customer</button>
+          <button class="btn btn-outline-teal btn-lg" data-nav="myservices">
+            <i class="bi bi-plus-circle me-2"></i>Add Service</button>
+        </div>
         ${queueCards(d.queues)}`;
   }},
   { id: 'assigned', label: 'Assigned Queue', icon: 'bi-list-task', async render() {
@@ -266,6 +270,31 @@ const providerViews = [
               : e.status === 'waiting'
                 ? '<small class="text-muted">Not arrived yet</small>'
                 : '<small class="text-muted">Press Call Next</small>')}</div>`;
+  }},
+  { id: 'myservices', label: 'My Services', icon: 'bi-plus-circle', async render() {
+      const { services, locations, queues, defaultLocationId } = await API.get('/provider/services');
+      return `<h3 class="fw-bold mb-3">My Services</h3>
+        <div class="card-panel"><h5>Add New Service</h5>
+          <form id="providerServiceForm">
+            <div class="row g-3">
+              <div class="col-md-4"><label class="form-label">Service Name</label>
+                <input class="form-control" name="name" list="providerServiceSuggestions" required placeholder="e.g. Cardiology Checkup">
+                <datalist id="providerServiceSuggestions">
+                  ${services.map((s) => `<option value="${esc(s.name)}">`).join('')}
+                </datalist></div>
+              <div class="col-md-4"><label class="form-label">Location</label>
+                <select class="form-select" name="location_id" required>
+                  ${locations.map((l) => `<option value="${l.id}" ${l.id === defaultLocationId ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}
+                </select></div>
+              <div class="col-md-4"><label class="form-label">Average Duration (min)</label>
+                <input class="form-control" type="number" min="1" name="average_duration" value="15" required></div>
+              <div class="col-12"><label class="form-label">Description</label>
+                <input class="form-control" name="description" placeholder="Brief description of the service"></div>
+            </div>
+            <button class="btn btn-teal mt-3"><i class="bi bi-plus-lg me-1"></i>Add Service</button>
+          </form></div>
+        <h5 class="fw-bold mt-4 mb-3">My Active Services & Queues</h5>
+        ${queueCards(queues)}`;
   }},
   { id: 'history', label: 'Service History', icon: 'bi-clock-history', async render() {
       const { history } = await API.get('/provider/entries');
@@ -331,6 +360,18 @@ function bindForms() {
       const { entry } = await API.post('/receptionist/walk-in', data);
       toast(`Walk-in added with number ${entry.queue_number}`);
       showView('manage');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  const providerServiceForm = document.getElementById('providerServiceForm');
+  if (providerServiceForm) providerServiceForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(providerServiceForm));
+    data.average_duration = Number(data.average_duration || 15);
+    try {
+      const res = await API.post('/provider/services', data);
+      toast(res.message || 'Service added');
+      showView('myservices');
     } catch (err) { toast(err.message, 'error'); }
   });
 
