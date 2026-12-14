@@ -11,10 +11,7 @@ Node.js · Express.js · Supabase (PostgreSQL + Supabase Auth + Supabase JS clie
 
 ---
 
-## 1. Run it immediately (Demo Mode)
-
-No database setup needed for a first look — with no `.env` values the server
-runs on in-memory sample data (it resets when the server restarts):
+## 1. Run it locally
 
 ```bash
 npm install
@@ -22,14 +19,9 @@ npm start
 # open http://localhost:3000
 ```
 
-Demo accounts (password for all: `demo1234`):
-
-| Role | Email |
-|---|---|
-| Customer | `customer@queueless.demo` |
-| Receptionist | `reception@queueless.demo` |
-| Service Provider | `provider@queueless.demo` |
-| Administrator | `admin@queueless.demo` |
+With no `.env` values the server starts on in-memory sample data, so you can
+look around before connecting a database (the data resets when the server
+restarts). Create an account from the **Register** page to sign in.
 
 Run the automated end-to-end test (login per role, join queue, duplicate
 prevention, walk-in + priority, call/start/complete, notifications, admin,
