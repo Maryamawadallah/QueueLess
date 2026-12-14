@@ -17,7 +17,7 @@ function queueCards(queues, actionHtml) {
   if (!queues.length) return emptyState('No queues available right now.');
   return `<div class="row g-3">${queues.map((q) => `
     <div class="col-md-6 col-xl-4"><div class="feature-card">
-      <div class="d-flex justify-content-between">
+      <div class="d-flex justify-content-between align-items-start gap-2">
         <h5 class="mb-1">${esc(q.service_name)}</h5>${statusBadge(q.status)}
       </div>
       <p class="text-muted small mb-2">${esc(q.service_description)}</p>

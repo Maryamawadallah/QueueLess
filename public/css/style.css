@@ -1920,3 +1920,42 @@ body, p, .nav-link, .btn, input, select, textarea, table {
 html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] .navbar-brand {
   font-family: 'IBM Plex Sans Arabic', sans-serif !important;
 }
+
+/* ===== Badges, status pills & circular indicators ===== */
+.badge,
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  flex-shrink: 0;
+  height: fit-content;
+  width: fit-content;
+  border-radius: 999px;
+  padding: .32rem .8rem;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.badge.bg-light { border: 1px solid var(--border-color); }
+.st-open, .st-completed { background-color: #D1FAE5; color: #065F46; }
+.st-waiting { background-color: #FEF3C7; color: #92400E; }
+.st-late { background-color: #FFEDD5; color: #9A3412; }
+.st-arrived { background-color: #DBEAFE; color: #1E40AF; }
+.st-called { background-color: #E0F2FE; color: #0369A1; }
+.st-serving { background-color: var(--green-dark); color: var(--white); }
+.st-cancelled, .st-no_show { background-color: #FEE2E2; color: #991B1B; }
+.st-closed { background-color: #E5E7EB; color: #374151; }
+
+/* Keep circular icon badges & live status dots round in flex containers */
+.stat-card > .d-flex { gap: .75rem; }
+.stat-card .feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.pulse-dot,
+.live-dot { flex-shrink: 0; }
+.now-serving-badge { white-space: nowrap; }
